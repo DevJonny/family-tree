@@ -34,7 +34,7 @@ jobs:
           # JavaScript Origins configured in the Google Cloud Console,
           # not by keeping this value hidden). See ARCHITECTURE.md.
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: "101133685796-p43f4uqejgt9lgce4lvibrnoam8oegb1.apps.googleusercontent.com"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: out
 
