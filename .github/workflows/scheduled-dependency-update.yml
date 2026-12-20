@@ -1,0 +1,51 @@
+name: Scheduled Dependency Updates
+
+on:
+  schedule:
+    # Every Monday at 09:00 UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Update outdated npm packages & apply safe audit fixes
+        run: |
+          npm update
+          npm audit fix || true
+
+      - name: Verify tests, lint, and build
+        run: |
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Create Pull Request if lockfile or manifests changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(deps): scheduled weekly dependency updates'
+          branch: chore/weekly-dependency-updates
+          delete-branch: true
+          title: 'chore(deps): scheduled weekly dependency updates'
+          body: |
+            Automated weekly dependency update via GitHub Actions.
+
+            - Ran `npm update` and `npm audit fix`
+            - Verified `npm test`, `npm run lint`, and `npm run build`
+          labels: |
+            dependencies
+            automated
